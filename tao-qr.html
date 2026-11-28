@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tạo Thiệp QR Sinh Nhật</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+  <!-- Thư viện tạo ma trận QR chuẩn ISO (Error Correction H) -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <style>
+    :root {
+      --red: #BA1B18;
+      --salmon: #EA8871;
+      --citron: #E2D37A;
+      --moss: #526022;
+      --bean: #351710;
+      --cream: #fbf5dd;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Quicksand', system-ui, sans-serif;
+      min-height: 100vh;
+      color: var(--cream);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(186, 27, 24, 0.22), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(82, 96, 34, 0.25), transparent 45%),
+        linear-gradient(155deg, #1d0b07 0%, var(--bean) 100%);
+      padding: 24px 16px 40px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 980px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(53, 23, 16, 0.72);
+      border: 1px solid rgba(226, 211, 122, 0.28);
+      border-radius: 24px;
+      padding: 24px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.42);
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      color: var(--citron);
+      margin-bottom: 6px;
+    }
+
+    .sub {
+      font-size: 0.9rem;
+      color: #f3c4b8;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--citron);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="url"] {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(226, 211, 122, 0.35);
+      background: rgba(24, 9, 6, 0.65);
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--salmon);
+    }
+
+    .warn-box {
+      font-size: 0.82rem;
+      color: #ffe8a3;
+      background: rgba(186, 27, 24, 0.26);
+      border: 1px solid rgba(234, 136, 113, 0.45);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .warn-box.show { display: block; }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      cursor: pointer;
+      border: 1px solid rgba(226, 211, 122, 0.3);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--cream);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+
+    .chip.active {
+      background: var(--citron);
+      color: var(--bean);
+      border-color: var(--citron);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      width: 100%;
+      cursor: pointer;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      transition: transform 0.15s ease, opacity 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--citron), var(--salmon));
+      color: var(--bean);
+      box-shadow: 0 10px 24px rgba(186, 27, 24, 0.35);
+    }
+
+    .btn-secondary {
+      background: rgba(226, 211, 122, 0.14);
+      border: 1px solid rgba(226, 211, 122, 0.35);
+      color: var(--citron);
+    }
+
+    .btn-primary:active,
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    .preview-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    #card-canvas {
+      width: 100%;
+      max-width: 390px;
+      height: auto;
+      border-radius: 20px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+      display: block;
+    }
+
+    .scan-tip {
+      margin-top: 12px;
+      font-size: 0.84rem;
+      color: #f3c4b8;
+    }
+
+    @media (max-width: 820px) {
+      .app { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Bảng điều khiển -->
+    <section class="panel">
+      <h1>Tạo Mã QR Sinh Nhật</h1>
+      <p class="sub">Dán đường dẫn web bánh kem của bạn vào đây để xuất thiệp QR chuẩn bảng màu, quét là nhảy thẳng vào web.</p>
+
+      <div class="field">
+        <label for="url-input">🔗 Link web bánh sinh nhật (GitHub Pages / Vercel / Netlify)</label>
+        <input type="url" id="url-input" placeholder="https://ten-web-cua-ban.vercel.app" value="" />
+        <div id="demo-warn" class="warn-box show">
+          ⚠️ Đang dùng link mẫu để xem trước. Nhớ dán link web thật của bạn vào ô trên trước khi tải ảnh nhé!
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="title-input">🎂 Tiêu đề trên thiệp</label>
+        <input type="text" id="title-input" value="Happy Birthday, Ngân!" maxlength="36" />
+      </div>
+
+      <div class="field">
+        <label for="sub-input">💌 Dòng dẫn dưới mã QR</label>
+        <input type="text" id="sub-input" value="Quét mã để thắp nến & khui quà bí mật" maxlength="54" />
+      </div>
+
+      <div class="field">
+        <label>🎨 Biến thể từ bảng màu của bạn</label>
+        <div class="chips" id="theme-chips">
+          <button class="chip active" data-theme="bean">Black Bean Trầm Ấm</button>
+          <button class="chip" data-theme="red">Cornell Red Nổi Bật</button>
+          <button class="chip" data-theme="citron">Citron Vintage</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>✨ Biểu tượng ở giữa mã QR</label>
+        <div class="chips" id="icon-chips">
+          <button class="chip active" data-icon="🎂">🎂 Bánh</button>
+          <button class="chip" data-icon="🍒">🍒 Dâu đỏ</button>
+          <button class="chip" data-icon="🎁">🎁 Hộp quà</button>
+          <button class="chip" data-icon="">Không icon</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" id="download-card">⬇️ Tải Ảnh Thiệp QR Đầy Đủ (PNG)</button>
+        <button class="btn-secondary" id="download-qr-only">⬇️ Chỉ Tải Riêng Ô Mã QR Vuông (PNG)</button>
+      </div>
+    </section>
+
+    <!-- Xem trước trực tiếp -->
+    <section class="panel preview-wrap">
+      <canvas id="card-canvas" width="1080" height="1440"></canvas>
+      <p class="scan-tip">💡 Mẹo: Đưa camera điện thoại lên quét thử ngay trên màn hình để chắc chắn link mở ngon lành trước khi gửi nha.</p>
+    </section>
+  </div>
+
+  <!-- Canvas ẩn để xuất riêng ô QR vuông -->
+  <canvas id="qr-only-canvas" width="1000" height="1000" style="display:none;"></canvas>
+
+  <script>
+    const THEMES = {
+      bean: {
+        cardBg1: "#351710",
+        cardBg2: "#240e09",
+        border: "#E2D37A",
+        accent: "#EA8871",
+        title: "#E2D37A",
+        text: "#f7d4c8",
+        qrBg: "#fbf5dd",
+        qrDot: "#351710",
+        eyeOuter: "#BA1B18",
+        eyeInner: "#526022",
+        badgeBg: "#BA1B18",
+        badgeText: "#fbf5dd"
+      },
+      red: {
+        cardBg1: "#BA1B18",
+        cardBg2: "#7d110f",
+        border: "#E2D37A",
+        accent: "#EA8871",
+        title: "#fbf5dd",
+        text: "#f9ddd3",
+        qrBg: "#fbf5dd",
+        qrDot: "#351710",
+        eyeOuter: "#351710",
+        eyeInner: "#526022",
+        badgeBg: "#351710",
+        badgeText: "#E2D37A"
+      },
+      citron: {
+        cardBg1: "#E2D37A",
+        cardBg2: "#cfc067",
+        border: "#526022",
+        accent: "#BA1B18",
+        title: "#351710",
+        text: "#526022",
+        qrBg: "#fdf9e9",
+        qrDot: "#351710",
+        eyeOuter: "#BA1B18",
+        eyeInner: "#526022",
+        badgeBg: "#526022",
+        badgeText: "#fbf5dd"
+      }
+    };
+
+    const state = {
+      theme: "bean",
+      icon: "🎂"
+    };
+
+    const urlInput = document.getElementById("url-input");
+    const titleInput = document.getElementById("title-input");
+    const subInput = document.getElementById("sub-input");
+    const demoWarn = document.getElementById("demo-warn");
+    const cardCanvas = document.getElementById("card-canvas");
+    const cardCtx = cardCanvas.getContext("2d");
+    const qrOnlyCanvas = document.getElementById("qr-only-canvas");
+    const qrOnlyCtx = qrOnlyCanvas.getContext("2d");
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function normalizeUrl(raw) {
+      const cleaned = raw.trim();
+      if (!cleaned) return { url: "https://example.com", isDemo: true };
+      const finalUrl = /^https?:\/\//i.test(cleaned) ? cleaned : "https://" + cleaned;
+      return { url: finalUrl, isDemo: false };
+    }
+
+    function isFinderCell(r, c, count) {
+      return (
+        (r < 7 && c < 7) ||
+        (r < 7 && c >= count - 7) ||
+        (r >= count - 7 && c < 7)
+      );
+    }
+
+    function drawFinder(ctx, x, y, cell, theme) {
+      // Khung ngoài 7x7
+      ctx.fillStyle = theme.eyeOuter;
+      roundRectPath(ctx, x, y, cell * 7, cell * 7, cell * 1.8);
+      ctx.fill();
+
+      // Lớp nền sáng 5x5
+      ctx.fillStyle = theme.qrBg;
+      roundRectPath(ctx, x + cell, y + cell, cell * 5, cell * 5, cell * 1.15);
+      ctx.fill();
+
+      // Lõi trong 3x3
+      ctx.fillStyle = theme.eyeInner;
+      roundRectPath(ctx, x + cell * 2, y + cell * 2, cell * 3, cell * 3, cell * 0.75);
+      ctx.fill();
+    }
+
+    function drawStyledQR(ctx, url, boxX, boxY, boxSize, theme, centerIcon) {
+      // Hộp nền sáng chuẩn Quiet Zone để camera quét cực nhạy
+      ctx.fillStyle = theme.qrBg;
+      roundRectPath(ctx, boxX, boxY, boxSize, boxSize, boxSize * 0.065);
+      ctx.fill();
+
+      // Tạo ma trận QR (Level H cho phép đặt icon ở giữa mà vẫn quét mượt)
+      const qr = qrcode(0, "H");
+      qr.addData(url);
+      qr.make();
+
+      const count = qr.getModuleCount();
+      const quietMargin = boxSize * 0.085;
+      const drawArea = boxSize - quietMargin * 2;
+      const cell = drawArea / count;
+      const startX = boxX + quietMargin;
+      const startY = boxY + quietMargin;
+
+      // Vẽ 3 mắt định vị ở 3 góc
+      drawFinder(ctx, startX, startY, cell, theme);
+      drawFinder(ctx, startX + (count - 7) * cell, startY, cell, theme);
+      drawFinder(ctx, startX, startY + (count - 7) * cell, cell, theme);
+
+      // Vùng chừa cho icon ở tâm (dưới 5% diện tích -> cực an toàn cho Level H)
+      const cx = boxX + boxSize / 2;
+      const cy = boxY + boxSize / 2;
+      const iconClearRadius = centerIcon ? drawArea * 0.115 : 0;
+
+      // Vẽ các chấm dữ liệu bo tròn
+      ctx.fillStyle = theme.qrDot;
+      const dotSize = cell * 0.84;
+      const dotOffset = (cell - dotSize) / 2;
+      const dotRadius = dotSize * 0.34;
+
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (!qr.isDark(r, c) || isFinderCell(r, c, count)) continue;
+
+          const px = startX + c * cell;
+          const py = startY + r * cell;
+          const dist = Math.hypot(px + cell / 2 - cx, py + cell / 2 - cy);
+          if (iconClearRadius > 0 && dist < iconClearRadius) continue;
+
+          roundRectPath(ctx, px + dotOffset, py + dotOffset, dotSize, dotSize, dotRadius);
+          ctx.fill();
+        }
+      }
+
+      // Vẽ biểu tượng ở giữa mã QR
+      if (centerIcon) {
+        const badgeR = drawArea * 0.102;
+        ctx.fillStyle = theme.qrBg;
+        ctx.beginPath();
+        ctx.arc(cx, cy, badgeR + 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = theme.eyeOuter;
+        ctx.lineWidth = Math.max(4, boxSize * 0.006);
+        ctx.beginPath();
+        ctx.arc(cx, cy, badgeR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.font = `${Math.round(badgeR * 1.15)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(centerIcon, cx, cy + badgeR * 0.06);
+      }
+    }
+
+    function drawBotanicalCorner(ctx, x, y, flipX, flipY) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(flipX, flipY);
+
+      // Lá xanh Dark Moss Green
+      ctx.fillStyle = "#526022";
+      const leaves = [
+        { x: 52, y: 24, rx: 32, ry: 13, rot: -0.45 },
+        { x: 24, y: 60, rx: 30, ry: 12, rot: 0.95 },
+        { x: 86, y: 42, rx: 24, ry: 10, rot: -0.15 }
+      ];
+      for (const l of leaves) {
+        ctx.save();
+        ctx.translate(l.x, l.y);
+        ctx.rotate(l.rot);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, l.rx, l.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Chùm quả đỏ Cornell Red + chấm sáng Salmon
+      const berries = [
+        { x: 34, y: 34, r: 15 },
+        { x: 64, y: 46, r: 12 },
+        { x: 42, y: 66, r: 11 }
+      ];
+      for (const b of berries) {
+        ctx.fillStyle = "#BA1B18";
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#EA8871";
+        ctx.beginPath();
+        ctx.arc(b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function renderAll() {
+      const theme = THEMES[state.theme];
+      const { url, isDemo } = normalizeUrl(urlInput.value);
+      demoWarn.classList.toggle("show", isDemo);
+
+      const title = titleInput.value.trim() || "Happy Birthday!";
+      const subtitle = subInput.value.trim() || "Quét mã để mở bánh kem & khui quà";
+
+      // 1) VẼ THIỆP QR ĐẦY ĐỦ (1080 x 1440)
+      const W = cardCanvas.width;
+      const H = cardCanvas.height;
+      cardCtx.clearRect(0, 0, W, H);
+
+      const grad = cardCtx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, theme.cardBg1);
+      grad.addColorStop(1, theme.cardBg2);
+      cardCtx.fillStyle = grad;
+      cardCtx.fillRect(0, 0, W, H);
+
+      // Ánh sáng trang trí nhẹ
+      const glow = cardCtx.createRadialGradient(W / 2, H * 0.48, 80, W / 2, H * 0.48, 520);
+      glow.addColorStop(0, "rgba(234, 136, 113, 0.2)");
+      glow.addColorStop(1, "rgba(234, 136, 113, 0)");
+      cardCtx.fillStyle = glow;
+      cardCtx.fillRect(0, 0, W, H);
+
+      // Khung viền đôi cổ điển
+      cardCtx.strokeStyle = theme.border;
+      cardCtx.lineWidth = 4;
+      roundRectPath(cardCtx, 38, 38, W - 76, H - 76, 44);
+      cardCtx.stroke();
+
+      cardCtx.strokeStyle = "rgba(234, 136, 113, 0.45)";
+      cardCtx.lineWidth = 2;
+      roundRectPath(cardCtx, 54, 54, W - 108, H - 108, 34);
+      cardCtx.stroke();
+
+      // Hoa lá dâu đỏ 4 góc đúng tinh thần ảnh bảng màu
+      drawBotanicalCorner(cardCtx, 58, 58, 1, 1);
+      drawBotanicalCorner(cardCtx, W - 58, 58, -1, 1);
+      drawBotanicalCorner(cardCtx, 58, H - 58, 1, -1);
+      drawBotanicalCorner(cardCtx, W - 58, H - 58, -1, -1);
+
+      // Nhãn nhỏ phía trên
+      cardCtx.fillStyle = theme.badgeBg;
+      roundRectPath(cardCtx, W / 2 - 175, 118, 350, 52, 26);
+      cardCtx.fill();
+      cardCtx.fillStyle = theme.badgeText;
+      cardCtx.font = "700 26px 'Quicksand', sans-serif";
+      cardCtx.textAlign = "center";
+      cardCtx.textBaseline = "middle";
+      cardCtx.fillText("✦ SPECIAL GIFT ✦", W / 2, 144);
+
+      // Tiêu đề chính
+      cardCtx.fillStyle = theme.title;
+      cardCtx.font = "700 66px 'Quicksand', sans-serif";
+      cardCtx.fillText(title, W / 2, 245, W - 180);
+
+      // Ô mã QR chính giữa
+      const qrSize = 720;
+      const qrX = (W - qrSize) / 2;
+      const qrY = 325;
+
+      // Bóng đổ cho khung QR
+      cardCtx.save();
+      cardCtx.shadowColor = "rgba(0, 0, 0, 0.36)";
+      cardCtx.shadowBlur = 34;
+      cardCtx.shadowOffsetY = 14;
+      cardCtx.fillStyle = theme.qrBg;
+      roundRectPath(cardCtx, qrX, qrY, qrSize, qrSize, 46);
+      cardCtx.fill();
+      cardCtx.restore();
+
+      drawStyledQR(cardCtx, url, qrX, qrY, qrSize, theme, state.icon);
+
+      // Viền mảnh quanh khung QR
+      cardCtx.strokeStyle = theme.accent;
+      cardCtx.lineWidth = 5;
+      roundRectPath(cardCtx, qrX, qrY, qrSize, qrSize, 46);
+      cardCtx.stroke();
+
+      // Dòng hướng dẫn quét mã
+      cardCtx.fillStyle = theme.title;
+      cardCtx.font = "700 36px 'Quicksand', sans-serif";
+      cardCtx.fillText(subtitle, W / 2, 1140, W - 160);
+
+      // Dải 5 chấm màu chuẩn bảng màu ở chân thiệp
+      const swatches = ["#BA1B18", "#EA8871", "#E2D37A", "#526022", "#351710"];
+      const dotGap = 44;
+      const startDotX = W / 2 - ((swatches.length - 1) * dotGap) / 2;
+      swatches.forEach((hex, idx) => {
+        cardCtx.fillStyle = hex;
+        cardCtx.beginPath();
+        cardCtx.arc(startDotX + idx * dotGap, 1222, 11, 0, Math.PI * 2);
+        cardCtx.fill();
+        cardCtx.strokeStyle = "rgba(255,255,255,0.45)";
+        cardCtx.lineWidth = 2;
+        cardCtx.stroke();
+      });
+
+      // Chú thích nhỏ dưới cùng
+      cardCtx.fillStyle = theme.text;
+      cardCtx.font = "500 25px 'Quicksand', sans-serif";
+      cardCtx.fillText("Mở Camera hoặc Zalo để quét mã nhé", W / 2, 1292);
+
+      // 2) VẼ RIÊNG Ô QR VUÔNG (1000 x 1000) ĐỂ TẢI RỜI NẾU CẦN
+      qrOnlyCtx.clearRect(0, 0, 1000, 1000);
+      drawStyledQR(qrOnlyCtx, url, 0, 0, 1000, theme, state.icon);
+    }
+
+    function downloadCanvas(canvas, filename) {
+      const link = document.createElement("a");
+      link.download = filename;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    // Gắn sự kiện cập nhật theo thời gian thực
+    [urlInput, titleInput, subInput].forEach((el) => el.addEventListener("input", renderAll));
+
+    document.querySelectorAll("#theme-chips .chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#theme-chips .chip").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.theme = btn.dataset.theme;
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll("#icon-chips .chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#icon-chips .chip").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.icon = btn.dataset.icon;
+        renderAll();
+      });
+    });
+
+    document.getElementById("download-card").addEventListener("click", () => {
+      downloadCanvas(cardCanvas, "thiep-qr-sinh-nhat.png");
+    });
+
+    document.getElementById("download-qr-only").addEventListener("click", () => {
+      downloadCanvas(qrOnlyCanvas, "ma-qr-sinh-nhat.png");
+    });
+
+    // Vẽ ngay sau khi font chữ tải xong
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(renderAll);
+    } else {
+      renderAll();
+    }
+  </script>
+</body>
+</html>
