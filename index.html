@@ -9,19 +9,19 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      /* Bảng màu chuẩn từ ảnh */
+      /* Bảng màu chuẩn */
       --cornell-red: #BA1B18;
       --salmon: #EA8871;
       --citron: #E2D37A;
       --moss-green: #526022;
       --black-bean: #351710;
 
-      /* Sắc độ phụ trợ cho nền & độ tương phản */
+      /* Sắc độ phụ trợ */
       --bg-deep: #1b0a06;
       --cream-light: #faf1cf;
       --salmon-soft: #f5bfb2;
-      --glass: rgba(53, 23, 16, 0.58);
-      --glass-border: rgba(226, 211, 122, 0.28);
+      --glass: rgba(53, 23, 16, 0.62);
+      --glass-border: rgba(226, 211, 122, 0.3);
     }
 
     * {
@@ -46,17 +46,59 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      transition: filter 0.3s ease;
     }
 
-    /* Hạt ánh sáng ấm trôi lơ lửng */
-    #bg-ambient {
+    /* Rung màn hình khi bị troll */
+    body.screen-shake {
+      animation: violentShake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes violentShake {
+      10%, 90% { transform: translate3d(-4px, 2px, 0); }
+      20%, 80% { transform: translate3d(6px, -3px, 0); }
+      30%, 50%, 70% { transform: translate3d(-8px, 3px, 0); }
+      40%, 60% { transform: translate3d(8px, -2px, 0); }
+    }
+
+    /* Chế độ quẩy ô dề */
+    body.chaos-mode::after {
+      content: "";
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 0;
+      z-index: 2;
+      animation: discoStrobe 0.55s linear infinite;
     }
 
-    /* ================= MÀN HÌNH MỞ ĐẦU ================= */
+    @keyframes discoStrobe {
+      0%   { background: rgba(186, 27, 24, 0.16); }
+      25%  { background: rgba(226, 211, 122, 0.14); }
+      50%  { background: rgba(82, 96, 34, 0.18); }
+      75%  { background: rgba(234, 136, 113, 0.16); }
+      100% { background: rgba(186, 27, 24, 0.16); }
+    }
+
+    body.chaos-mode .cake-wrapper {
+      animation: partyBounce 0.28s ease-in-out infinite alternate;
+    }
+
+    @keyframes partyBounce {
+      from { transform: translateY(0) rotate(-1.6deg) scale(1); }
+      to   { transform: translateY(-7px) rotate(1.6deg) scale(1.03); }
+    }
+
+    #bg-ambient,
+    #chaos-rain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    #bg-ambient { z-index: 0; }
+    #chaos-rain { z-index: 65; }
+
+    /* ================= 1. MÀN HÌNH MỞ ĐẦU & NÚT CHẠY TRỐN ================= */
     #intro-screen {
       position: fixed;
       inset: 0;
@@ -119,22 +161,47 @@
       margin-bottom: 24px;
     }
 
+    .start-btn-placeholder {
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .start-btn {
       border: none;
       cursor: pointer;
-      padding: 14px 30px;
+      padding: 14px 28px;
       border-radius: 999px;
       font-family: inherit;
-      font-size: 1.02rem;
+      font-size: 1rem;
       font-weight: 700;
       color: var(--black-bean);
       background: linear-gradient(135deg, var(--citron), var(--salmon));
-      box-shadow: 0 12px 28px rgba(186, 27, 24, 0.38);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 12px 28px rgba(186, 27, 24, 0.42);
+      transition: left 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  top 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  transform 0.16s ease,
+                  box-shadow 0.2s ease;
+      white-space: nowrap;
+      touch-action: manipulation;
     }
 
-    .start-btn:hover { transform: scale(1.04); box-shadow: 0 14px 34px rgba(234, 136, 113, 0.45); }
-    .start-btn:active { transform: scale(0.96); }
+    .start-btn.escaping {
+      position: fixed;
+      z-index: 62;
+    }
+
+    .start-btn:hover { transform: scale(1.04); }
+    .start-btn:active { transform: scale(0.95); }
+
+    .dodge-status {
+      margin-top: 12px;
+      min-height: 20px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--citron);
+    }
 
     /* ================= GIAO DIỆN CHÍNH ================= */
     #main-stage {
@@ -142,7 +209,7 @@
       z-index: 5;
       width: 100%;
       max-width: 1080px;
-      padding: 18px 16px 34px;
+      padding: 18px 16px 86px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -191,6 +258,7 @@
       align-items: center;
       gap: 6px;
       transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+      touch-action: manipulation;
     }
 
     .icon-btn:hover {
@@ -220,7 +288,6 @@
       color: var(--salmon-soft);
     }
 
-    /* Bố cục 3 cột trên PC - dọc trên Mobile */
     .party-layout {
       width: 100%;
       display: grid;
@@ -257,9 +324,7 @@
       filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.48));
     }
 
-    #cake-canvas:active {
-      cursor: grabbing;
-    }
+    #cake-canvas:active { cursor: grabbing; }
 
     .cake-actions {
       display: flex;
@@ -275,6 +340,82 @@
       color: var(--salmon-soft);
       opacity: 0.9;
       text-align: center;
+    }
+
+    /* ================= 3. THỬ THÁCH THỔI NẾN HÀNH XÁC ================= */
+    #blow-hud {
+      display: none;
+      width: min(92vw, 350px);
+      margin-top: 10px;
+      padding: 14px 16px;
+      border-radius: 20px;
+      background: rgba(34, 13, 8, 0.92);
+      border: 1.5px solid var(--citron);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      text-align: center;
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #blow-hud.active { display: block; }
+
+    @keyframes popIn {
+      from { transform: scale(0.85); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    .blow-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--citron);
+      margin-bottom: 8px;
+    }
+
+    .blow-timer {
+      color: var(--salmon);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+    }
+
+    .blow-bar-bg {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .blow-bar-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--salmon), var(--citron));
+      transition: width 0.08s linear;
+    }
+
+    .blow-tap-btn {
+      width: 100%;
+      border: none;
+      cursor: pointer;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--cream-light);
+      background: linear-gradient(135deg, var(--cornell-red), #d92b27);
+      box-shadow: 0 8px 20px rgba(186, 27, 24, 0.5);
+      user-select: none;
+      touch-action: manipulation;
+      transition: transform 0.06s ease;
+    }
+
+    .blow-tap-btn:active {
+      transform: scale(0.93);
+      background: linear-gradient(135deg, #d92b27, var(--salmon));
     }
 
     /* ================= HỘP QUÀ TƯƠNG TÁC ================= */
@@ -394,13 +535,8 @@
       white-space: nowrap;
     }
 
-    .gift-box.opened {
-      animation: none;
-    }
-
-    .gift-box.opened .gift-lid {
-      transform: translateY(-7px) rotate(-12deg);
-    }
+    .gift-box.opened { animation: none; }
+    .gift-box.opened .gift-lid { transform: translateY(-7px) rotate(-12deg); }
 
     .gift-box.opened::after {
       content: "✓";
@@ -477,9 +613,7 @@
       transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    #wish-modal.open .modal-card {
-      transform: scale(1) translateY(0);
-    }
+    #wish-modal.open .modal-card { transform: scale(1) translateY(0); }
 
     .modal-emoji {
       font-size: 46px;
@@ -517,28 +651,146 @@
 
     .modal-close:active { transform: scale(0.95); }
 
+    /* ================= 2. THÔNG BÁO GIẢ BIẾN ĐỘNG SỐ DƯ ================= */
+    #bank-notif {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-160px);
+      z-index: 120;
+      width: min(94vw, 410px);
+      padding: 14px 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.96);
+      color: #1a1a1a;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      cursor: pointer;
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  background 0.25s ease,
+                  color 0.25s ease;
+    }
+
+    #bank-notif.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #bank-notif.trolled {
+      background: linear-gradient(135deg, #BA1B18, #7d110f);
+      color: #fff6df;
+      border: 2px solid var(--citron);
+    }
+
+    .bank-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1b52c9, #0c2e7a);
+      color: #fff;
+      font-size: 22px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    #bank-notif.trolled .bank-icon {
+      background: var(--citron);
+      color: var(--black-bean);
+    }
+
+    .bank-content {
+      flex: 1;
+      text-align: left;
+    }
+
+    .bank-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      opacity: 0.72;
+      margin-bottom: 2px;
+    }
+
+    .bank-amount {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #0b8a42;
+      margin-bottom: 3px;
+    }
+
+    #bank-notif.trolled .bank-amount {
+      color: var(--citron);
+    }
+
+    .bank-desc {
+      font-size: 0.85rem;
+      line-height: 1.42;
+      font-weight: 600;
+    }
+
+    /* ================= 4. NÚT CẤM "ĐỪNG BẤM VÀO ĐÂY" ================= */
+    #forbidden-btn {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 45;
+      border: 2px solid var(--citron);
+      cursor: pointer;
+      padding: 11px 16px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #fff7e6;
+      background: linear-gradient(135deg, #d61f1c, #8c110e);
+      box-shadow: 0 10px 26px rgba(186, 27, 24, 0.6);
+      display: none;
+      align-items: center;
+      gap: 6px;
+      animation: dangerPulse 1.6s ease-in-out infinite;
+      touch-action: manipulation;
+    }
+
+    #forbidden-btn.visible { display: inline-flex; }
+
+    #forbidden-btn.active {
+      background: linear-gradient(135deg, var(--citron), var(--salmon));
+      color: var(--black-bean);
+      border-color: #fff;
+      animation: none;
+    }
+
+    @keyframes dangerPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(186, 27, 24, 0.7); }
+      50%      { transform: scale(1.06); box-shadow: 0 0 0 12px rgba(186, 27, 24, 0); }
+    }
+
     /* Toast thông báo */
     #toast {
       position: fixed;
-      bottom: 22px;
+      bottom: 72px;
       left: 50%;
-      transform: translateX(-50%) translateY(90px);
-      z-index: 90;
+      transform: translateX(-50%) translateY(110px);
+      z-index: 95;
       max-width: 90vw;
       padding: 12px 20px;
       border-radius: 999px;
       background: var(--citron);
       color: var(--black-bean);
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       text-align: center;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
       transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
     }
 
-    #toast.show {
-      transform: translateX(-50%) translateY(0);
-    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
 
     /* Sparkle khi bấm màn hình */
     .click-sparkle {
@@ -557,14 +809,31 @@
 </head>
 <body>
   <canvas id="bg-ambient"></canvas>
+  <canvas id="chaos-rain"></canvas>
 
-  <!-- Màn hình mở đầu -->
+  <!-- Thông báo giả Biến động số dư -->
+  <div id="bank-notif" role="alert" aria-live="assertive">
+    <div class="bank-icon" id="bank-icon">🏦</div>
+    <div class="bank-content">
+      <div class="bank-top">
+        <span id="bank-app">MB Bank • Biến động số dư</span>
+        <span>Bây giờ</span>
+      </div>
+      <div class="bank-amount" id="bank-amount">+99,999,999 VND</div>
+      <div class="bank-desc" id="bank-desc">TK 01122008 • ANH DUC CHUYEN KHOAN MUNG SINH NHAT BE IU 💳✨</div>
+    </div>
+  </div>
+
+  <!-- Màn hình mở đầu (có Nút chạy trốn) -->
   <section id="intro-screen">
     <div class="intro-card">
       <div class="intro-emoji">🎁</div>
       <h1 id="intro-title">Có một chiếc bánh bí mật nè!</h1>
-      <p id="intro-desc">Bật nhỏ loa lên xíu rồi bấm nút bên dưới để thắp nến, ngắm bánh xoay 360° và khui quà nhé.</p>
-      <button class="start-btn" id="start-btn">✨ Thắp nến & Mở quà ✨</button>
+      <p id="intro-desc">Bật nhỏ loa lên xíu rồi bấm nút bên dưới để thắp nến.</p>
+      <div class="start-btn-placeholder">
+        <button class="start-btn" id="start-btn">✨ Thắp nến & Mở quà ✨</button>
+      </div>
+      <div class="dodge-status" id="dodge-status"></div>
     </div>
   </section>
 
@@ -590,12 +859,28 @@
           <button class="icon-btn" id="drip-btn">🍯 Đổ lại kem</button>
           <button class="icon-btn" id="spin-btn">⏸️ Dừng quay</button>
         </div>
+
+        <!-- Khung thử thách Thổi nến hành xác -->
+        <div id="blow-hud">
+          <div class="blow-header">
+            <span>🔥 Thử thách tuổi 18: Chạm 18 phát!</span>
+            <span class="blow-timer" id="blow-timer">5.0s</span>
+          </div>
+          <div class="blow-bar-bg">
+            <div class="blow-bar-fill" id="blow-bar-fill"></div>
+          </div>
+          <button class="blow-tap-btn" id="blow-tap-btn">💨 THỔI MẠNH LÊN! (0/18)</button>
+        </div>
+
         <p class="hint-text">Vuốt ngang lên bánh để xoay 360° • Chạm vào hộp quà để đọc lời chúc 💌</p>
       </div>
 
       <div class="gift-column" id="gifts-right"></div>
     </section>
   </main>
+
+  <!-- Nút cấm "Đừng bấm vào đây" -->
+  <button id="forbidden-btn" title="Đã cảnh báo rồi nha!">🚫 Đừng bấm vào đây</button>
 
   <!-- Popup hiển thị lời chúc -->
   <div id="wish-modal" role="dialog" aria-modal="true">
@@ -618,54 +903,66 @@
       friendName: "Trương Thuần Phong",
       cakeDigits: "1/12/2008",
       subtitle: "Happy Birthday, Bé iu của Anh Đức!",
-      customAudioUrl: "", // Dán link .mp3 nếu muốn dùng nhạc riêng, để rỗng sẽ chạy hộp nhạc Happy Birthday
+      customAudioUrl: "", // Dán link .mp3 nếu muốn dùng nhạc riêng
+
+      // Số lần nút mở quà chạy trốn & lời khịa từng lần
+      dodgeLines: [
+        { btn: "😜 Hụt rồi bé ơi!", note: "Ủa tay run hả cưng? Bấm lại coi!" },
+        { btn: "💳 Chậm vậy sao chụp thẻ đen!", note: "Nhanh cái tay lên, sắp tới nơi rồi!" },
+        { btn: "💅 Thôi thương tình cho bấm đó", note: "Đứng yên rồi nè, bấm đi không chạy nữa đâu 😌" }
+      ],
+
+      // Thử thách thổi nến hành xác
+      blowTargetTaps: 18,
+      blowDurationSec: 5.0,
 
       gifts: [
         {
-          label: "Hộp quà #1",
+          label: "Babe anh Đức bấm vô đây",
           emoji: "🎂",
-          color: "#BA1B18", // Cornell Red
-          ribbon: "#E2D37A", // Citron
-          title: "Babe anh Đức bấm vô đây",
+          color: "#BA1B18",
+          ribbon: "#E2D37A",
+          title: "Sức khỏe",
           message: "Chúc cưng tuổi mới thật nhiều sức khỏe, bình an."
         },
         {
-          label: "Hộp quà #2",
+          label: "Cục dàng của Mianh",
           emoji: "✨",
-          color: "#EA8871", // Salmon
-          ribbon: "#351710", // Black Bean
-          title: "Cục dàng của Mianh",
+          color: "#EA8871",
+          ribbon: "#351710",
+          title: "Cuối kì 1",
           message: "Thi cuối kì phải trên trung bình là 6.0, sinh viên giỏi càng tốt. Gặp được giảng viên gác dễ, ôn đâu trúng đó, đề thương, đề quý, quý nhân phù trợ. Qua môn thuận lợi!"
         },
         {
-          label: "Hộp quà #3",
+          label: "Cục cưng của Mr.Đức",
           emoji: "💸",
-          color: "#E2D37A", // Citron
-          ribbon: "#BA1B18", // Cornell Red
-          title: "Cục cưng của Mr.Đức",
-          message: "Tuổi mới tiền vào như nước, thích gì mua nấy không cần nhìn giá, uống nước ngon ăn đồ xịn quanh năm không lo đau ví. Trộm vía anh Anh Đức quăng thẻ đen vô mặt"
+          color: "#E2D37A",
+          ribbon: "#BA1B18",
+          title: "Hiện kim",
+          message: "Tuổi mới tiền vào như nước, thích gì mua nấy không cần nhìn giá, uống nước ngon ăn đồ xịn quanh năm không lo đau ví. Trộm vía anh Anh Đức quăng thẻ đen vô mặt",
+          triggerBankPrank: true // Kích hoạt cú lừa Biến động số dư ở hộp này!
         },
         {
-          label: "Hộp quà #4",
+          label: "Lời thì thầm",
           emoji: "🌿",
-          color: "#526022", // Dark Moss Green
-          ribbon: "#E2D37A", // Citron
+          color: "#526022",
+          ribbon: "#E2D37A",
           title: "Mong ước",
           message: "Mong rằng những ngày mệt mỏi sẽ ít đi, còn những ngày được ngủ nướng, ăn ngon và chill cùng người thương sẽ nhiều gấp đôi."
         },
         {
-          label: "Hộp quà #5",
+          label: "Nguyễn Ngọc Minh Anh",
           emoji: "🍒",
-          color: "#961714", // Deep Cornell Red
-          ribbon: "#EA8871", // Salmon
+          color: "#961714",
+          ribbon: "#EA8871",
           title: "Minh Anh",
           message: "Cảm ơn vì đã luôn đồng hành, lắng nghe và cùng nhau tạo ra cả rổ kỷ niệm xịn xò. Sang tuổi mới vẫn chơi chung dài dài nha! Honey~"
         },
         {
           label: "Bí mật cuối",
           emoji: "💌",
-          color: "#4a2117", // Warm Black Bean
-          ribbon: "#E2D37A", // Citron
+          color: "#4a2117",
+          ribbon: "#E2D37A",
           title: "Điều ước đặc biệt",
           message: "Bất kể năm nay bạn ước điều gì lúc thổi nến, mình đều mong nó sẽ thành sự thật sớm nhất. Happy Birthday to you! 🎉"
         }
@@ -688,14 +985,20 @@
     document.getElementById("hero-title").textContent = `Happy Birthday, ${CONFIG.friendName}!`;
     document.getElementById("hero-subtitle").textContent = CONFIG.subtitle;
 
-    /* ================= 1. HẠT ÁNH SÁNG NỀN ================= */
+    /* ================= 1. NỀN SAO & MƯA EMOJI CHẾ ĐỘ Ô DỀ ================= */
     const bgCanvas = document.getElementById("bg-ambient");
     const bgCtx = bgCanvas.getContext("2d");
+    const rainCanvas = document.getElementById("chaos-rain");
+    const rainCtx = rainCanvas.getContext("2d");
     let ambientDots = [];
+    let chaosDrops = [];
+    let chaosMode = false;
 
-    function resizeAmbient() {
+    function resizeOverlays() {
       bgCanvas.width = window.innerWidth;
       bgCanvas.height = window.innerHeight;
+      rainCanvas.width = window.innerWidth;
+      rainCanvas.height = window.innerHeight;
       const dotColors = [PALETTE.citron, PALETTE.salmon, PALETTE.redBright, PALETTE.mossBright];
       ambientDots = Array.from({ length: 60 }, (_, i) => ({
         x: Math.random() * bgCanvas.width,
@@ -708,10 +1011,13 @@
       }));
     }
 
-    function animateAmbient() {
+    const CHAOS_EMOJIS = ["💸", "💳", "💯", "🤡", "🔥", "🎂", "💅", "🎉"];
+
+    function animateOverlays() {
+      // Nền ánh sáng dịu
       bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
       for (const d of ambientDots) {
-        d.y += d.vy;
+        d.y += d.vy * (chaosMode ? 4.5 : 1);
         if (d.y < -10) {
           d.y = bgCanvas.height + 10;
           d.x = Math.random() * bgCanvas.width;
@@ -724,17 +1030,53 @@
         bgCtx.fill();
       }
       bgCtx.globalAlpha = 1;
-      requestAnimationFrame(animateAmbient);
-    }
-    resizeAmbient();
-    window.addEventListener("resize", resizeAmbient);
-    animateAmbient();
 
-    /* ================= 2. HỘP NHẠC HAPPY BIRTHDAY ================= */
+      // Mưa emoji bựa khi bật nút cấm
+      rainCtx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
+      if (chaosMode && chaosDrops.length < 48 && Math.random() < 0.45) {
+        chaosDrops.push({
+          x: Math.random() * rainCanvas.width,
+          y: -30,
+          vy: 3.8 + Math.random() * 4.5,
+          vx: (Math.random() - 0.5) * 2.4,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.16,
+          size: 22 + Math.random() * 20,
+          emoji: CHAOS_EMOJIS[Math.floor(Math.random() * CHAOS_EMOJIS.length)]
+        });
+      }
+
+      for (let i = chaosDrops.length - 1; i >= 0; i--) {
+        const drop = chaosDrops[i];
+        drop.x += drop.vx;
+        drop.y += drop.vy;
+        drop.rot += drop.vrot;
+        if (drop.y > rainCanvas.height + 40) {
+          chaosDrops.splice(i, 1);
+          continue;
+        }
+        rainCtx.save();
+        rainCtx.translate(drop.x, drop.y);
+        rainCtx.rotate(drop.rot);
+        rainCtx.font = `${drop.size}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+        rainCtx.textAlign = "center";
+        rainCtx.textBaseline = "middle";
+        rainCtx.fillText(drop.emoji, 0, 0);
+        rainCtx.restore();
+      }
+
+      requestAnimationFrame(animateOverlays);
+    }
+    resizeOverlays();
+    window.addEventListener("resize", resizeOverlays);
+    animateOverlays();
+
+    /* ================= 2. HỘP NHẠC + HIỆU ỨNG ÂM THANH (WEB AUDIO API) ================= */
     let audioCtx = null;
     let customAudio = null;
     let musicOn = false;
-    let melodyTimer = null;
+    let noteTimer = null;
+    let noteCursor = 0;
 
     const HAPPY_BIRTHDAY_NOTES = [
       [392.00, 0.34], [392.00, 0.16], [440.00, 0.48], [392.00, 0.48], [523.25, 0.48], [493.88, 0.92],
@@ -743,40 +1085,81 @@
       [698.46, 0.34], [698.46, 0.16], [659.25, 0.48], [523.25, 0.48], [587.33, 0.48], [523.25, 1.15]
     ];
 
-    function playMusicBoxNote(freq, startTime, duration) {
-      if (!audioCtx) return;
-      const osc1 = audioCtx.createOscillator();
-      const osc2 = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc1.type = "sine";
-      osc2.type = "triangle";
-      osc1.frequency.setValueAtTime(freq, startTime);
-      osc2.frequency.setValueAtTime(freq * 2, startTime);
-      gain.gain.setValueAtTime(0.0001, startTime);
-      gain.gain.linearRampToValueAtTime(0.11, startTime + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration * 1.15);
-      osc1.connect(gain);
-      osc2.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc1.start(startTime);
-      osc2.start(startTime);
-      osc1.stop(startTime + duration * 1.2);
-      osc2.stop(startTime + duration * 1.2);
-    }
-
-    function scheduleMelodyLoop() {
-      if (!musicOn) return;
+    function ensureAudioCtx() {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioContextClass();
       }
       if (audioCtx.state === "suspended") audioCtx.resume();
-      let cursor = audioCtx.currentTime + 0.08;
-      for (const [freq, dur] of HAPPY_BIRTHDAY_NOTES) {
-        playMusicBoxNote(freq, cursor, dur);
-        cursor += dur + 0.03;
-      }
-      melodyTimer = setTimeout(scheduleMelodyLoop, (cursor - audioCtx.currentTime + 1.1) * 1000);
+    }
+
+    function playTone(freq, duration, type = "sine", vol = 0.11, startDelay = 0) {
+      ensureAudioCtx();
+      const now = audioCtx.currentTime + startDelay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    // Âm thanh Ting ting ngân hàng
+    function playBankTing() {
+      playTone(1046.5, 0.22, "sine", 0.16, 0);
+      playTone(1567.98, 0.42, "sine", 0.18, 0.11);
+    }
+
+    // Âm thanh troll tụt mood
+    function playTrollBuzz() {
+      playTone(320, 0.18, "sawtooth", 0.09, 0);
+      playTone(240, 0.22, "sawtooth", 0.09, 0.16);
+      playTone(165, 0.38, "sawtooth", 0.1, 0.34);
+    }
+
+    // Âm thanh thổi phù mỗi lần chạm
+    function playPuffSound(step) {
+      playTone(280 + step * 26, 0.09, "triangle", 0.08, 0);
+    }
+
+    // Âm thanh chạy trốn "boing"
+    function playDodgeBoing() {
+      ensureAudioCtx();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(280, now);
+      osc.frequency.exponentialRampToValueAtTime(640, now + 0.14);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.17);
+    }
+
+    // Phát từng nốt nối tiếp để khi bật Chế độ Ô Dề tốc độ tăng lên tức thì
+    function playNextMelodyStep() {
+      if (!musicOn) return;
+      ensureAudioCtx();
+
+      const [baseFreq, baseDur] = HAPPY_BIRTHDAY_NOTES[noteCursor];
+      const speedMult = chaosMode ? 1.9 : 1.0;
+      const pitchMult = chaosMode ? 1.18 : 1.0;
+      const dur = baseDur / speedMult;
+
+      playTone(baseFreq * pitchMult, dur * 1.15, chaosMode ? "square" : "sine", chaosMode ? 0.065 : 0.11);
+      playTone(baseFreq * 2 * pitchMult, dur * 1.1, "triangle", chaosMode ? 0.045 : 0.055);
+
+      noteCursor = (noteCursor + 1) % HAPPY_BIRTHDAY_NOTES.length;
+      const gap = noteCursor === 0 ? (chaosMode ? 0.25 : 0.9) : 0.03 / speedMult;
+      noteTimer = setTimeout(playNextMelodyStep, (dur + gap) * 1000);
     }
 
     function startMusic() {
@@ -787,33 +1170,33 @@
           customAudio = new Audio(CONFIG.customAudioUrl);
           customAudio.loop = true;
         }
+        customAudio.playbackRate = chaosMode ? 1.65 : 1.0;
         customAudio.play().catch(() => {});
       } else {
-        clearTimeout(melodyTimer);
-        scheduleMelodyLoop();
+        clearTimeout(noteTimer);
+        playNextMelodyStep();
       }
     }
 
     function stopMusic() {
       musicOn = false;
       document.getElementById("music-toggle").textContent = "🔇 Nhạc: Tắt";
-      clearTimeout(melodyTimer);
+      clearTimeout(noteTimer);
       if (customAudio) customAudio.pause();
-      if (audioCtx && audioCtx.state === "running") audioCtx.suspend().catch(() => {});
     }
 
     document.getElementById("music-toggle").addEventListener("click", () => {
       musicOn ? stopMusic() : startMusic();
     });
 
-    /* ================= 3. BÁNH SINH NHẬT 3D MÃ SỐ + CHẢY KEM ĐỘNG ================= */
+    /* ================= 3. BÁNH SINH NHẬT 3D MÃ SỐ + CHẢY KEM ================= */
     const cakeCanvas = document.getElementById("cake-canvas");
     const ctx = cakeCanvas.getContext("2d");
     const LOGICAL_SIZE = 430;
     const CENTER_X = 215;
     const CENTER_Y = 232;
     const FOCAL = 620;
-    const PITCH = 0.30; // Góc nghiêng nhẹ để thấy rõ 3D mặt bánh & viền kem chảy
+    const PITCH = 0.30;
 
     let cakeParticles = [];
     let dripColumns = [];
@@ -823,6 +1206,7 @@
 
     let cakeActive = false;
     let candlesLit = true;
+    let flameScale = 1; // Giảm dần khi người dùng đang bấm thổi nến
     let autoSpin = true;
     let yaw = 0;
     let spinVelocity = 0;
@@ -830,14 +1214,12 @@
     let dripElapsed = 0;
     let lastFrameTime = performance.now();
 
-    // Thông số 3 tầng bánh 3D (y âm hướng lên trên, y dương hướng xuống dưới)
     const TIERS = [
-      { name: "tier1", radius: 112, yTop: 28, yBottom: 92, color: PALETTE.red, sprinkle: PALETTE.salmon, dripColor: PALETTE.citron, dripCount: 18, maxDrip: 44 },
-      { name: "tier2", radius: 82,  yTop: -24, yBottom: 28, color: PALETTE.salmon, sprinkle: PALETTE.redBright, dripColor: PALETTE.citronBright, dripCount: 14, maxDrip: 36 },
-      { name: "tier3", radius: 54,  yTop: -68, yBottom: -24, color: PALETTE.moss, sprinkle: PALETTE.citron, dripColor: PALETTE.citron, dripCount: 10, maxDrip: 30 }
+      { name: "tier1", radius: 112, yTop: 28,  yBottom: 92,  color: PALETTE.red,    sprinkle: PALETTE.salmon,    dripColor: PALETTE.citron,       dripCount: 18, maxDrip: 44 },
+      { name: "tier2", radius: 82,  yTop: -24, yBottom: 28,  color: PALETTE.salmon, sprinkle: PALETTE.redBright, dripColor: PALETTE.citronBright, dripCount: 14, maxDrip: 36 },
+      { name: "tier3", radius: 54,  yTop: -68, yBottom: -24, color: PALETTE.moss,   sprinkle: PALETTE.citron,    dripColor: PALETTE.citron,       dripCount: 10, maxDrip: 30 }
     ];
 
-    // 3 cây nến xếp thành tam giác đều trên mặt bánh -> khi xoay 360° sẽ quay quanh nhau cực thật
     const CANDLE_POSITIONS = [
       { x: 0, z: -22 },
       { x: -20, z: 14 },
@@ -878,7 +1260,6 @@
         });
       };
 
-      // 1. Đĩa bánh 3D (tông Citron + viền Salmon)
       const plateRings = [
         { r: 138, count: 44, y: 97, color: PALETTE.citron },
         { r: 126, count: 36, y: 99, color: PALETTE.salmon }
@@ -890,9 +1271,7 @@
         }
       }
 
-      // 2. 3 Tầng bánh + Mặt kem trên cùng + Cột chảy kem động
       TIERS.forEach((tier, tIndex) => {
-        // Thành trụ của tầng bánh
         const rows = Math.max(4, Math.round((tier.yBottom - tier.yTop) / 11));
         const cols = Math.round((2 * Math.PI * tier.radius) / 12.5);
         for (let r = 0; r < rows; r++) {
@@ -901,18 +1280,10 @@
           for (let c = 0; c < cols; c++) {
             const a = (c / cols) * Math.PI * 2 + angleOffset;
             const isSprinkle = Math.random() < 0.1;
-            pushParticle(
-              Math.cos(a) * tier.radius,
-              y,
-              Math.sin(a) * tier.radius,
-              isSprinkle ? tier.sprinkle : tier.color,
-              tier.name,
-              10.5
-            );
+            pushParticle(Math.cos(a) * tier.radius, y, Math.sin(a) * tier.radius, isSprinkle ? tier.sprinkle : tier.color, tier.name, 10.5);
           }
         }
 
-        // Mặt kem phủ phía trên mỗi tầng
         const capRings = Math.max(2, Math.round(tier.radius / 22));
         for (let cr = 1; cr <= capRings; cr++) {
           const rad = (cr / capRings) * (tier.radius + 1.5);
@@ -923,24 +1294,19 @@
           }
         }
 
-        // Viền kem sóng lượn + Các dải kem chảy động
         for (let d = 0; d < tier.dripCount; d++) {
           const a = (d / tier.dripCount) * Math.PI * 2 + (tIndex * 0.25);
           const lengthFactor = 0.42 + 0.58 * (0.5 + 0.5 * Math.sin(d * 2.3 + tIndex * 1.7));
           const maxLen = 12 + tier.maxDrip * lengthFactor;
-          const dripRadius = tier.radius + 2.6;
-          const dripSpeed = 0.65 + (d % 4) * 0.16;
-          const dripDelay = 0.45 + (tIndex * 0.22) + (d % 5) * 0.12;
           const steps = Math.max(3, Math.round(maxLen / 7.2));
-
           dripColumns.push({
             tier,
             angle: a,
-            radius: dripRadius,
+            radius: tier.radius + 2.6,
             yStart: tier.yTop + 1,
             maxLen,
-            delay: dripDelay,
-            speed: dripSpeed,
+            delay: 0.45 + (tIndex * 0.22) + (d % 5) * 0.12,
+            speed: 0.65 + (d % 4) * 0.16,
             phase: Math.random() * Math.PI * 2,
             color: tier.dripColor,
             digits: Array.from({ length: steps }, () => nextChar())
@@ -948,51 +1314,32 @@
         }
       });
 
-      // 3. Quả dâu đỏ (Cornell Red) & lá xanh (Dark Moss Green) trang trí viền tầng trên
       const berryCount = 8;
       for (let i = 0; i < berryCount; i++) {
         const a = (i / berryCount) * Math.PI * 2;
-        const bx = Math.cos(a) * 42;
-        const bz = Math.sin(a) * 42;
-        // Quả berry đỏ nổi bật
-        pushParticle(bx, -75, bz, PALETTE.redBright, "berry", 12, { isBerry: true });
-        // Chiếc lá xanh Moss nhỏ bên cạnh
-        pushParticle(
-          Math.cos(a + 0.16) * 45,
-          -72,
-          Math.sin(a + 0.16) * 45,
-          PALETTE.mossBright,
-          "leaf",
-          9.5
-        );
+        pushParticle(Math.cos(a) * 42, -75, Math.sin(a) * 42, PALETTE.redBright, "berry", 12, { isBerry: true });
+        pushParticle(Math.cos(a + 0.16) * 45, -72, Math.sin(a + 0.16) * 45, PALETTE.mossBright, "leaf", 9.5);
       }
 
-      // 4. 3 Cây nến 3D + Ngọn lửa lung linh
       CANDLE_POSITIONS.forEach((pos, cIdx) => {
         for (let y = -108; y <= -70; y += 7.5) {
           const stripe = Math.floor((y + 120) / 8) % 2 === 0 ? PALETTE.citronBright : PALETTE.salmon;
-          // Thân nến gồm 3 hạt xoay quanh tâm để luôn dày dặn từ mọi góc 360°
           for (let k = 0; k < 3; k++) {
             const ca = (k / 3) * Math.PI * 2;
             pushParticle(pos.x + Math.cos(ca) * 3.5, y, pos.z + Math.sin(ca) * 3.5, stripe, "candle", 9);
           }
         }
 
-        // Ngọn lửa 3D nhiều tầng
         for (let f = 0; f < 9; f++) {
           const fy = -114 - f * 2.6;
           const spread = Math.sin((f / 8) * Math.PI) * 4.5;
           const fa = f * 2.1 + cIdx;
           const color = f < 3 ? "#ffffff" : f < 6 ? PALETTE.citronBright : PALETTE.salmon;
-          pushParticle(
-            pos.x + Math.cos(fa) * spread,
-            fy,
-            pos.z + Math.sin(fa) * spread,
-            color,
-            "flame",
-            f < 4 ? 10 : 8.5,
-            { candleX: pos.x, candleZ: pos.z }
-          );
+          pushParticle(pos.x + Math.cos(fa) * spread, fy, pos.z + Math.sin(fa) * spread, color, "flame", f < 4 ? 10 : 8.5, {
+            candleX: pos.x,
+            candleZ: pos.z,
+            baseFy: fy
+          });
         }
       });
 
@@ -1021,12 +1368,6 @@
       };
     }
 
-    function triggerDripReplay() {
-      dripElapsed = 0;
-      fallingDrops = [];
-      showToast("Đang đổ lớp kem Citron chảy mượt xuống 3 tầng bánh 🍯");
-    }
-
     function spawnConfetti(cx = CENTER_X, cy = 190, amount = 46) {
       const colors = [PALETTE.redBright, PALETTE.salmon, PALETTE.citron, PALETTE.mossBright, PALETTE.citronBright];
       for (let i = 0; i < amount; i++) {
@@ -1049,22 +1390,20 @@
     function spawnSmoke3D() {
       for (const pos of CANDLE_POSITIONS) {
         const p = project3D(pos.x, -118, pos.z);
-        for (let i = 0; i < 9; i++) {
+        for (let i = 0; i < 10; i++) {
           smokeParticles.push({
-            x: p.sx + (Math.random() - 0.5) * 8,
+            x: p.sx + (Math.random() - 0.5) * 10,
             y: p.sy + Math.random() * 6,
-            vx: (Math.random() - 0.5) * 0.7,
-            vy: -0.9 - Math.random() * 1.1,
-            r: 3 + Math.random() * 4.5,
+            vx: (Math.random() - 0.5) * 0.8,
+            vy: -0.95 - Math.random() * 1.2,
+            r: 3.5 + Math.random() * 4.5,
             life: 1
           });
         }
       }
     }
 
-    function easeOutCubic(t) {
-      return 1 - Math.pow(1 - t, 3);
-    }
+    function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
 
     function renderCake(now) {
       const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
@@ -1076,14 +1415,17 @@
         assembleElapsed += dt;
         dripElapsed += dt;
 
-        // Xoay 360 độ mượt mà + quán tính sau khi người dùng vuốt tay
+        // Tốc độ xoay: thường 0.55 rad/s, Chế độ Ô Dề quay tốc độ máy xay 8.2 rad/s!
         if (!isDragging) {
-          if (autoSpin) yaw += dt * 0.55;
+          if (chaosMode) {
+            yaw += dt * 8.2;
+          } else if (autoSpin) {
+            yaw += dt * 0.55;
+          }
           yaw += spinVelocity;
           spinVelocity *= 0.93;
         }
 
-        // Bóng đổ mềm dưới đĩa bánh
         const shadowGrad = ctx.createRadialGradient(CENTER_X, 344, 15, CENTER_X, 344, 148);
         shadowGrad.addColorStop(0, "rgba(0, 0, 0, 0.45)");
         shadowGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
@@ -1094,7 +1436,6 @@
 
         const drawQueue = [];
 
-        // 1) Đưa các hạt mã số thân bánh, quả đỏ, nến vào danh sách vẽ 3D
         for (const p of cakeParticles) {
           if (p.layer === "flame" && !candlesLit) continue;
 
@@ -1106,50 +1447,47 @@
           let y = p.sy + (p.ty - p.sy) * k;
           let z = p.sz + (p.tz - p.sz) * k;
 
+          let sizeMult = 1;
           if (t >= 1 && p.layer === "flame") {
-            x += Math.sin(now * 0.015 + p.phase) * 1.9;
-            y += Math.cos(now * 0.02 + p.phase) * 1.8;
+            const wind = blowChallengeActive ? 4.5 : 1.9;
+            x += Math.sin(now * 0.018 + p.phase) * wind;
+            y = -112 + (p.baseFy - (-112)) * flameScale + Math.cos(now * 0.02 + p.phase) * 1.6;
+            sizeMult = Math.max(0.35, flameScale);
           }
 
           const proj = project3D(x, y, z);
-          // Hiệu ứng chiều sâu: mặt trước rõ nét rực rỡ, mặt sau dịu xuống tạo khối 3D thật
           const depthRatio = Math.max(0, Math.min(1, (140 - proj.z) / 260));
           let alpha = t * (0.28 + 0.72 * depthRatio);
-          if (p.layer === "flame") alpha = t * (0.8 + 0.2 * Math.sin(now * 0.02 + p.phase));
+          if (p.layer === "flame") alpha = t * (0.78 + 0.22 * Math.sin(now * 0.02 + p.phase));
 
           drawQueue.push({
             kind: "digit",
             sx: proj.sx,
             sy: proj.sy,
             z: proj.z,
-            size: Math.max(7, Math.round(p.size * proj.scale)),
+            size: Math.max(6, Math.round(p.size * proj.scale * sizeMult)),
             alpha,
             color: p.color,
             char: p.char,
-            isBerry: p.isBerry,
-            isFlame: p.layer === "flame"
+            isBerry: p.isBerry
           });
         }
 
-        // 2) Hiệu ứng CHẢY KEM ĐỘNG dọc theo vòng tròn 360° của 3 tầng bánh
         if (assembleElapsed > 0.65) {
           for (const col of dripColumns) {
             const rawProgress = Math.max(0, (dripElapsed - col.delay) * col.speed);
             const flow = easeOutCubic(Math.min(1, rawProgress));
             if (flow <= 0.02) continue;
 
-            // Kem tiếp tục nhích nhẹ tạo cảm giác sánh mịn còn đang rỉ xuống
             const ooze = flow >= 1 ? Math.sin(now * 0.0022 + col.phase) * 2.5 + 2.5 : 0;
             const currentLen = col.maxLen * flow + ooze;
 
             const dx = Math.cos(col.angle) * col.radius;
             const dz = Math.sin(col.angle) * col.radius;
-
             const topP = project3D(dx, col.yStart, dz);
             const tipP = project3D(dx, col.yStart + currentLen, dz);
             const depthRatio = Math.max(0, Math.min(1, (140 - tipP.z) / 260));
 
-            // Vẽ dải kem mượt bán trong suốt lót dưới các chữ số để nhìn ra ngay dòng kem sánh
             drawQueue.push({
               kind: "dripGlow",
               x1: topP.sx,
@@ -1162,7 +1500,6 @@
               color: col.color
             });
 
-            // Các con số chạy dọc theo dòng kem đang chảy
             const visibleSteps = Math.max(1, Math.ceil(col.digits.length * flow));
             for (let s = 0; s < visibleSteps; s++) {
               const frac = visibleSteps === 1 ? 1 : s / (visibleSteps - 1);
@@ -1177,12 +1514,10 @@
                 size: Math.max(7, Math.round((isTip ? 11.2 : 9.4) * p3.scale)),
                 alpha: 0.35 + 0.65 * depthRatio,
                 color: isTip ? PALETTE.citronBright : col.color,
-                char: col.digits[s % col.digits.length],
-                isTip
+                char: col.digits[s % col.digits.length]
               });
             }
 
-            // Thỉnh thoảng tách 1 giọt kem tròn lăn từ đầu dải kem xuống dọc thành bánh
             if (flow >= 1 && Math.random() < 0.0025 && fallingDrops.length < 10) {
               fallingDrops.push({
                 angle: col.angle,
@@ -1190,14 +1525,12 @@
                 y: col.yStart + currentLen,
                 maxY: col.tier.yBottom - 3,
                 vy: 14 + Math.random() * 14,
-                color: col.color,
-                char: col.digits[0]
+                color: col.color
               });
             }
           }
         }
 
-        // 3) Cập nhật các giọt kem đang rơi chậm trên bề mặt 3D
         for (let i = fallingDrops.length - 1; i >= 0; i--) {
           const drop = fallingDrops[i];
           drop.y += drop.vy * dt;
@@ -1219,38 +1552,29 @@
           });
         }
 
-        // 4) Quầng sáng ấm của 3 ngọn nến
         if (candlesLit && assembleElapsed > 0.9) {
-          const pulse = 1 + 0.08 * Math.sin(now * 0.008);
+          const pulse = (1 + 0.08 * Math.sin(now * 0.008)) * flameScale;
           for (const pos of CANDLE_POSITIONS) {
             const gp = project3D(pos.x, -124, pos.z);
-            drawQueue.push({
-              kind: "glow",
-              sx: gp.sx,
-              sy: gp.sy,
-              z: gp.z + 2,
-              r: 36 * gp.scale * pulse
-            });
+            drawQueue.push({ kind: "glow", sx: gp.sx, sy: gp.sy, z: gp.z + 2, r: 36 * gp.scale * pulse });
           }
         }
 
-        // Sắp xếp theo trục Z (xa vẽ trước, gần vẽ sau)
         drawQueue.sort((a, b) => b.z - a.z);
-
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         let currentFontSize = -1;
 
         for (const item of drawQueue) {
           if (item.kind === "glow") {
-            const g = ctx.createRadialGradient(item.sx, item.sy, 2, item.sx, item.sy, item.r);
+            const g = ctx.createRadialGradient(item.sx, item.sy, 2, item.sx, item.sy, Math.max(4, item.r));
             g.addColorStop(0, "rgba(226, 211, 122, 0.45)");
             g.addColorStop(0.5, "rgba(234, 136, 113, 0.16)");
             g.addColorStop(1, "rgba(226, 211, 122, 0)");
             ctx.globalAlpha = 1;
             ctx.fillStyle = g;
             ctx.beginPath();
-            ctx.arc(item.sx, item.sy, item.r, 0, Math.PI * 2);
+            ctx.arc(item.sx, item.sy, Math.max(4, item.r), 0, Math.PI * 2);
             ctx.fill();
           } else if (item.kind === "dripGlow") {
             ctx.globalAlpha = item.alpha;
@@ -1261,8 +1585,6 @@
             ctx.moveTo(item.x1, item.y1);
             ctx.lineTo(item.x2, item.y2);
             ctx.stroke();
-
-            // Giọt tròn phồng nhẹ ở đầu kem chảy
             ctx.fillStyle = item.color;
             ctx.beginPath();
             ctx.arc(item.x2, item.y2, item.width * 0.62, 0, Math.PI * 2);
@@ -1292,24 +1614,19 @@
 
         ctx.globalAlpha = 1;
 
-        // Vẽ khói sau khi thổi nến
         for (let i = smokeParticles.length - 1; i >= 0; i--) {
           const s = smokeParticles[i];
           s.x += s.vx;
           s.y += s.vy;
           s.r += 0.13;
           s.life -= 0.017;
-          if (s.life <= 0) {
-            smokeParticles.splice(i, 1);
-            continue;
-          }
+          if (s.life <= 0) { smokeParticles.splice(i, 1); continue; }
           ctx.fillStyle = `rgba(247, 236, 192, ${s.life * 0.34})`;
           ctx.beginPath();
           ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Vẽ pháo giấy
         for (let i = confettiParticles.length - 1; i >= 0; i--) {
           const c = confettiParticles[i];
           c.x += c.vx;
@@ -1317,10 +1634,7 @@
           c.vy += 0.11;
           c.rot += c.vrot;
           c.life -= 0.014;
-          if (c.life <= 0) {
-            confettiParticles.splice(i, 1);
-            continue;
-          }
+          if (c.life <= 0) { confettiParticles.splice(i, 1); continue; }
           ctx.save();
           ctx.translate(c.x, c.y);
           ctx.rotate(c.rot);
@@ -1338,15 +1652,13 @@
     window.addEventListener("resize", setupCakeCanvas);
     requestAnimationFrame(renderCake);
 
-    /* ================= TƯƠNG TÁC XOAY 360° BẰNG TAY & THỔI NẾN ================= */
+    /* ================= TƯƠNG TÁC XOAY BÁNH ================= */
     let isDragging = false;
-    let dragStartX = 0;
     let lastPointerX = 0;
     let totalDragDist = 0;
 
     cakeCanvas.addEventListener("pointerdown", (e) => {
       isDragging = true;
-      dragStartX = e.clientX;
       lastPointerX = e.clientX;
       totalDragDist = 0;
       spinVelocity = 0;
@@ -1362,41 +1674,28 @@
       spinVelocity = dx * 0.008;
     });
 
-    function endDrag(e) {
+    cakeCanvas.addEventListener("pointerup", (e) => {
       if (!isDragging) return;
       isDragging = false;
-      // Nếu chỉ chạm nhẹ (không kéo) -> kiểm tra chạm nến hoặc bắn pháo giấy
       if (totalDragDist < 8) {
         const rect = cakeCanvas.getBoundingClientRect();
         const x = ((e.clientX - rect.left) / rect.width) * LOGICAL_SIZE;
         const y = ((e.clientY - rect.top) / rect.height) * LOGICAL_SIZE;
         if (y < 165 && x > 140 && x < 290) {
-          toggleCandles();
+          handleCandleAction();
         } else {
           spawnConfetti(x, y, 24);
         }
       }
-    }
+    });
 
-    cakeCanvas.addEventListener("pointerup", endDrag);
     cakeCanvas.addEventListener("pointercancel", () => { isDragging = false; });
 
-    const candleBtn = document.getElementById("candle-btn");
-    function toggleCandles() {
-      candlesLit = !candlesLit;
-      if (!candlesLit) {
-        candleBtn.textContent = "🔥 Thắp lại nến";
-        spawnSmoke3D();
-        spawnConfetti(CENTER_X, 130, 65);
-        showToast("Ước nguyện đã được gửi lên vũ trụ rồi nha ✨");
-      } else {
-        candleBtn.textContent = "💨 Thổi nến";
-        showToast("Nến đã sáng lại lung linh rồi nè 🕯️");
-      }
-    }
-
-    candleBtn.addEventListener("click", toggleCandles);
-    document.getElementById("drip-btn").addEventListener("click", triggerDripReplay);
+    document.getElementById("drip-btn").addEventListener("click", () => {
+      dripElapsed = 0;
+      fallingDrops = [];
+      showToast("Đang đổ lại lớp kem Citron chảy mượt xuống 3 tầng bánh 🍯");
+    });
 
     const spinBtn = document.getElementById("spin-btn");
     spinBtn.addEventListener("click", () => {
@@ -1404,7 +1703,224 @@
       spinBtn.textContent = autoSpin ? "⏸️ Dừng quay" : "🔄 Quay 360°";
     });
 
-    /* ================= 4. HỘP QUÀ & MODAL LỜI CHÚC ================= */
+    /* ================= TÍNH NĂNG BỰA #1: NÚT MỞ QUÀ CHẠY TRỐN ================= */
+    const startBtn = document.getElementById("start-btn");
+    const dodgeStatus = document.getElementById("dodge-status");
+    let dodgeCount = 0;
+    let lastDodgeTime = 0;
+
+    function dodgeStartButton() {
+      const now = Date.now();
+      if (now - lastDodgeTime < 220) return;
+      lastDodgeTime = now;
+
+      playDodgeBoing();
+      const line = CONFIG.dodgeLines[dodgeCount];
+      startBtn.textContent = line.btn;
+      dodgeStatus.textContent = line.note;
+      dodgeCount++;
+
+      // Nếu đã hết 3 lần né -> đứng yên ngay giữa cho bấm
+      if (dodgeCount >= CONFIG.dodgeLines.length) {
+        startBtn.classList.remove("escaping");
+        startBtn.style.left = "";
+        startBtn.style.top = "";
+        return;
+      }
+
+      // Nhảy sang vị trí ngẫu nhiên an toàn trong khung màn hình
+      startBtn.classList.add("escaping");
+      const rect = startBtn.getBoundingClientRect();
+      const pad = 20;
+      const maxX = Math.max(pad, window.innerWidth - rect.width - pad);
+      const maxY = Math.max(pad, window.innerHeight - rect.height - pad);
+      const nextX = pad + Math.random() * (maxX - pad);
+      const nextY = pad + Math.random() * (maxY - pad);
+      startBtn.style.left = `${nextX}px`;
+      startBtn.style.top = `${nextY}px`;
+    }
+
+    // Trên laptop: rê chuột vào cũng chạy trốn (2 lần đầu), lần 3 chờ bấm hụt thêm phát nữa
+    startBtn.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "mouse" && dodgeCount < CONFIG.dodgeLines.length) {
+        dodgeStartButton();
+      }
+    });
+
+    startBtn.addEventListener("click", () => {
+      if (dodgeCount < CONFIG.dodgeLines.length) {
+        dodgeStartButton();
+        return;
+      }
+      // Bắt đầu bữa tiệc!
+      document.getElementById("intro-screen").classList.add("hidden");
+      document.getElementById("main-stage").classList.add("visible");
+      document.getElementById("forbidden-btn").classList.add("visible");
+      cakeActive = true;
+      buildCake3D();
+      startMusic();
+      setTimeout(() => spawnConfetti(CENTER_X, 175, 58), 900);
+    });
+
+    /* ================= TÍNH NĂNG BỰA #2: CÚ LỪA BIẾN ĐỘNG SỐ DƯ ================= */
+    const bankNotif = document.getElementById("bank-notif");
+    const bankIcon = document.getElementById("bank-icon");
+    const bankApp = document.getElementById("bank-app");
+    const bankAmount = document.getElementById("bank-amount");
+    const bankDesc = document.getElementById("bank-desc");
+    let bankFlipTimer = null;
+    let bankHideTimer = null;
+
+    function triggerBankPrank() {
+      clearTimeout(bankFlipTimer);
+      clearTimeout(bankHideTimer);
+
+      // Pha 1: Hiện thông báo nhận tiền siêu thật
+      bankNotif.classList.remove("trolled");
+      bankIcon.textContent = "🏦";
+      bankApp.textContent = "MB Bank • Biến động số dư";
+      bankAmount.textContent = "+99,999,999 VND";
+      bankDesc.textContent = "TK 01122008 • ANH DUC CHUYEN KHOAN MUNG SINH NHAT BE IU 💳✨";
+      bankNotif.classList.add("show");
+      playBankTing();
+
+      // Pha 2: Sau 2.6 giây lật kèo rung màn hình
+      bankFlipTimer = setTimeout(() => {
+        document.body.classList.remove("screen-shake");
+        void document.body.offsetWidth;
+        document.body.classList.add("screen-shake");
+        playTrollBuzz();
+
+        bankNotif.classList.add("trolled");
+        bankIcon.textContent = "🤡";
+        bankApp.textContent = "CẢNH BÁO TỈNH MỘNG • ẢO TƯỞNG BANK";
+        bankAmount.textContent = "MƠ ĐI CƯNG!! (-99,999,999 VND)";
+        bankDesc.textContent = "Tỉnh dậy ôn thi cuối kì qua môn 6.0 đi bé ơi, ở đó mà chờ thẻ đen 😂📚";
+      }, 2600);
+
+      // Tự ẩn sau 7.8 giây
+      bankHideTimer = setTimeout(() => {
+        bankNotif.classList.remove("show");
+      }, 7800);
+    }
+
+    bankNotif.addEventListener("click", () => {
+      clearTimeout(bankFlipTimer);
+      clearTimeout(bankHideTimer);
+      bankNotif.classList.remove("show");
+    });
+
+    /* ================= TÍNH NĂNG BỰA #3: THỔI NẾN KIỂU HÀNH XÁC ================= */
+    const candleBtn = document.getElementById("candle-btn");
+    const blowHud = document.getElementById("blow-hud");
+    const blowTimerEl = document.getElementById("blow-timer");
+    const blowBarFill = document.getElementById("blow-bar-fill");
+    const blowTapBtn = document.getElementById("blow-tap-btn");
+
+    let blowChallengeActive = false;
+    let blowTaps = 0;
+    let blowDeadline = 0;
+    let blowRaf = null;
+
+    function handleCandleAction() {
+      if (!candlesLit) {
+        // Thắp lại nến ngay
+        candlesLit = true;
+        flameScale = 1;
+        candleBtn.textContent = "💨 Thổi nến";
+        showToast("Nến đã sáng lại lung linh rồi nè 🕯️");
+        return;
+      }
+
+      if (blowChallengeActive) return;
+      startBlowChallenge();
+    }
+
+    function startBlowChallenge() {
+      blowChallengeActive = true;
+      blowTaps = 0;
+      flameScale = 1;
+      blowDeadline = performance.now() + CONFIG.blowDurationSec * 1000;
+      blowBarFill.style.width = "0%";
+      blowTapBtn.textContent = `💨 THỔI MẠNH LÊN! (0/${CONFIG.blowTargetTaps})`;
+      blowHud.classList.add("active");
+      blowHud.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      tickBlowChallenge();
+    }
+
+    function tickBlowChallenge() {
+      if (!blowChallengeActive) return;
+      const leftMs = blowDeadline - performance.now();
+      if (leftMs <= 0) {
+        // Thất bại -> khịa và bùng lửa lại!
+        blowChallengeActive = false;
+        blowHud.classList.remove("active");
+        flameScale = 1.35;
+        setTimeout(() => { flameScale = 1; }, 450);
+        playTrollBuzz();
+        document.body.classList.remove("screen-shake");
+        void document.body.offsetWidth;
+        document.body.classList.add("screen-shake");
+        showToast(`Hơi yếu quá bé ơi (${blowTaps}/${CONFIG.blowTargetTaps})! Ăn thêm cơm đi rồi thổi lại 🍚🔥`);
+        return;
+      }
+
+      blowTimerEl.textContent = `${(leftMs / 1000).toFixed(1)}s`;
+      blowRaf = requestAnimationFrame(tickBlowChallenge);
+    }
+
+    blowTapBtn.addEventListener("click", () => {
+      if (!blowChallengeActive) return;
+      blowTaps++;
+      playPuffSound(blowTaps);
+      const ratio = Math.min(1, blowTaps / CONFIG.blowTargetTaps);
+      blowBarFill.style.width = `${ratio * 100}%`;
+      flameScale = Math.max(0.2, 1 - ratio * 0.85);
+      blowTapBtn.textContent = `💨 THỔI MẠNH LÊN! (${blowTaps}/${CONFIG.blowTargetTaps})`;
+
+      // Đạt đủ 18 phát -> Tắt nến thành công!
+      if (blowTaps >= CONFIG.blowTargetTaps) {
+        blowChallengeActive = false;
+        cancelAnimationFrame(blowRaf);
+        blowHud.classList.remove("active");
+        candlesLit = false;
+        flameScale = 1;
+        candleBtn.textContent = "🔥 Thắp lại nến";
+        spawnSmoke3D();
+        spawnConfetti(CENTER_X, 130, 80);
+        playBankTing();
+        showToast("Phổi khỏe dữ! Ước nguyện tuổi 18 đã gửi lên vũ trụ ✨🎉");
+      }
+    });
+
+    candleBtn.addEventListener("click", handleCandleAction);
+
+    /* ================= TÍNH NĂNG BỰA #4: NÚT CẤM "ĐỪNG BẤM VÀO ĐÂY" ================= */
+    const forbiddenBtn = document.getElementById("forbidden-btn");
+
+    forbiddenBtn.addEventListener("click", () => {
+      chaosMode = !chaosMode;
+      document.body.classList.toggle("chaos-mode", chaosMode);
+      forbiddenBtn.classList.toggle("active", chaosMode);
+
+      if (chaosMode) {
+        forbiddenBtn.textContent = "🛑 Dừng chế độ ô dề!";
+        document.body.classList.remove("screen-shake");
+        void document.body.offsetWidth;
+        document.body.classList.add("screen-shake");
+        spawnConfetti(CENTER_X, 170, 90);
+        if (!musicOn) startMusic();
+        else if (customAudio) customAudio.playbackRate = 1.65;
+        showToast("Đã bảo đừng bấm mà cứ cố chấp!! QUẨY LÊN 🤡💸🔥");
+      } else {
+        forbiddenBtn.textContent = "🚫 Đừng bấm vào đây";
+        chaosDrops = [];
+        if (customAudio) customAudio.playbackRate = 1.0;
+        showToast("Hú hồn, quay về chế độ thanh lịch rồi nha 😌✨");
+      }
+    });
+
+    /* ================= HỘP QUÀ & MODAL LỜI CHÚC ================= */
     const leftCol = document.getElementById("gifts-left");
     const rightCol = document.getElementById("gifts-right");
     const openedSet = new Set();
@@ -1449,6 +1965,11 @@
         updateProgress();
         spawnConfetti(CENTER_X, 195, 36);
       }
+
+      // Bắn cú lừa biến động số dư nếu là hộp quà thẻ đen
+      if (gift.triggerBankPrank) {
+        setTimeout(triggerBankPrank, 420);
+      }
     }
 
     function closeWishModal() {
@@ -1464,14 +1985,14 @@
     modal.addEventListener("click", (e) => { if (e.target === modal) closeWishModal(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeWishModal(); });
 
-    /* ================= 5. TOAST & SPARKLE KHI CHẠM ================= */
+    /* ================= TOAST & SPARKLE KHI CHẠM ================= */
     let toastTimeout = null;
     function showToast(text) {
       const toast = document.getElementById("toast");
       toast.textContent = text;
       toast.classList.add("show");
       clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => toast.classList.remove("show"), 3200);
+      toastTimeout = setTimeout(() => toast.classList.remove("show"), 3500);
     }
 
     const sparkleIcons = ["✦", "✧", "⋆", "✨", "♥"];
@@ -1489,16 +2010,6 @@
         document.body.appendChild(sp);
         setTimeout(() => sp.remove(), 780);
       }
-    });
-
-    /* ================= 6. KHỞI ĐỘNG BỮA TIỆC ================= */
-    document.getElementById("start-btn").addEventListener("click", () => {
-      document.getElementById("intro-screen").classList.add("hidden");
-      document.getElementById("main-stage").classList.add("visible");
-      cakeActive = true;
-      buildCake3D();
-      startMusic();
-      setTimeout(() => spawnConfetti(CENTER_X, 175, 58), 900);
     });
   </script>
 </body>
